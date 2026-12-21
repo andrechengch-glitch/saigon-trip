@@ -76,9 +76,91 @@ const PLACES = [
   { n: "Binh Tay Market (Cho Lon)", t: "sight", lat: 10.7492965, lng: 106.650728, r: null, k: "Chinatown market", s: 1, note: "About 5 km from the hotel." },
   { n: "Thien Hau Pagoda (Cho Lon)", t: "sight", lat: 10.7532496, lng: 106.6611735, r: 4.6, k: "Chinese temple", s: 1 },
   { n: "Jade Emperor Pagoda", t: "sight", lat: 10.7915282, lng: 106.6976869, r: null, k: "Temple", s: 1 },
-  { n: "Vinh Khanh Food Street (District 4)", t: "food", lat: 10.7618585, lng: 106.7022361, r: 4.3, k: "Snails and seafood street", s: 1, note: "Very local. Go in the evening." }
+  { n: "Vinh Khanh Food Street (District 4)", t: "food", lat: 10.7618585, lng: 106.7022361, r: 4.3, k: "Snails and seafood street", s: 1, note: "Very local. Go in the evening." },
+  { n: "Bánh Xèo 46A", t: "food", lat: 10.7896047, lng: 106.6912995, k: "Crispy pancake (banh xeo)", s: 1, note: "Pork and shrimp pancakes cooked on charcoal. Reported open 10am to 2pm and 4pm to 9pm. Check on Google Maps." },
+  { n: "Nhà Hàng Ngon", t: "food", lat: 10.7773442, lng: 106.6996559, k: "Vietnamese street food in one place", s: 1, note: "Many dishes under one roof, easy for a group. Reported open from about 7am to 10:30pm. Make sure it is 160 Pasteur, as another restaurant copies the name." },
+  { n: "Bún Thịt Nướng Chị Tuyền", t: "food", lat: 10.7619455, lng: 106.6935584, k: "Grilled pork noodles", s: 1, note: "Pork, so fine for you. A small place, so go early or at off hours. Reported open about 6am to 8 or 9pm." },
+  { n: "Cơm Tấm Mộc", t: "food", lat: 10.7745395, lng: 106.6978834, k: "Broken rice with grilled pork chop", s: 1, note: "Pork chop with rice, a Saigon classic. Near Ben Thanh. Reported open about 9am to 8:30pm." },
+  { n: "The Workshop Coffee", t: "cafe", lat: 10.7734061, lng: 106.7055391, k: "Specialty coffee", s: 1, note: "On the 3rd floor of an old building, up wooden stairs and no lift. Opens at 8am. Closing time is reported between 8:30 and 9pm." }
 ];
-const DAYTRIPS = [
-  { n: "Cu Chi Tunnels", lat: 11.0630436, lng: 106.5291244, note: "Half day. About 1.5 to 2 hours each way by road." },
-  { n: "Mekong Delta (My Tho or Ben Tre)", lat: null, lng: null, note: "Full day tour. Book a day ahead." }
+// Shopping ideas (list only, not map pins). Descriptions are general knowledge: check hours on Google Maps.
+const SHOPS = [
+  { n: "Saigon Square", note: "Many small stalls with clothes, bags, shoes and souvenirs. Bargain: start at about half the first price, and check quality before you pay. About 1 km from the hotel, right next to Takashimaya." },
+  { n: "Takashimaya (Saigon Centre)", note: "Japanese department store with fixed prices and air-conditioning. Good for gifts, snacks and a food hall. About 1 km from the hotel." },
+  { n: "Vincom Center Dong Khoi", note: "Mall on Le Thanh Ton with international brands, cafes and restaurants. Close to the Opera House and Dong Khoi street, so it fits Day 2. About 1.7 km from the hotel." },
+  { n: "Diamond Plaza", note: "Mall close to the Post Office and Notre Dame, so it fits Day 3. Brands, cafes and a cool place to rest from the heat. About 1.7 km from the hotel." }
 ];
+// Tips per place: o = what to order, b = what to buy, t = good to know. Claude's general knowledge: check hours and menus on Google Maps.
+const TIPS = {
+  "Bánh Mì Hồng Hoa": { o: "Bánh mì thịt (mixed cold cuts and pâté). Add a cà phê sữa đá (iced milk coffee) on the side.", t: "Cheap and quick, usually eaten standing." },
+  "Ben Thanh Market": { o: "Eat at the food stalls inside: fresh fruit shakes, chè (sweet dessert soup), a bowl of bún (noodles).", b: "Dried mango and other dried fruit, Vietnamese coffee beans, cashews, lacquerware, light T-shirts.", t: "Start bargaining at about half the first price and smile. Go in the morning for lower heat and fewer crowds." },
+  "Tonkin Egg Coffee": { o: "Cà phê trứng (egg coffee). Sweet and creamy, like a coffee tiramisu. Drink it with the small spoon.", t: "Egg coffee started in Hanoi. This cafe serves it in Saigon." },
+  "Jade Emperor Pagoda": { t: "A dark, smoky Taoist temple with carved wooden figures and a turtle pond. About 1 hour. Cover shoulders and knees. It is a bit north of the centre, so take a Grab." },
+  "Saigon Opera House": { t: "French colonial theatre from around 1900. Mostly a photo stop from outside, as the inside is for ticketed shows. Dong Khoi street and the Hotel Continental are right beside it." },
+  "Bánh Xèo 46A": { o: "Bánh xèo: a big crispy pancake with pork, shrimp and bean sprouts. Wrap pieces in lettuce and herbs and dip in the sauce.", t: "Cooked on charcoal, so it takes a little time. A few km from the hotel, so take a Grab." },
+  "Nhà Hàng Ngon": { o: "Pick a few dishes to share, such as fresh spring rolls, grilled pork dishes and a bánh xèo. Ask which dishes have no beef.", t: "The menu is large, so it works for sharing. Prices are higher than a street stall." },
+  "Bún Thịt Nướng Chị Tuyền": { o: "Bún thịt nướng: cold rice noodles with grilled pork, herbs, peanuts and sauce. Add a spring roll on top.", t: "Go early or off-peak to avoid the crowd." },
+  "Cơm Tấm Mộc": { o: "Cơm tấm sườn: broken rice with a grilled pork chop. Add an egg or pork-skin strips if you like.", t: "A filling lunch, easy to reach from Ben Thanh." },
+  "The Workshop Coffee": { o: "A pour-over or flat white. Vietnamese beans, roasted nearby.", t: "Up a few flights of wooden stairs in an old building, so the entrance is easy to miss." },
+  "Hủ Tiếu Mực Ông Già Cali": { o: "Hủ tiếu mực (squid noodles). Try the soup, or ask for khô (dry, with the sauce on the side).", t: "Squeeze lime and add chilli a little at a time." },
+  "Bui Vien Walking Street": { o: "Cold bia hơi or a local beer on a plastic stool. Street skewers if you are hungry.", t: "Ask the price before you order drinks. Keep your phone and bag in front of you. Loud and busy, best after 9pm." },
+  "Bánh Mì Huynh Hoa": { o: "The special (thập cẩm): a big roll with pâté, butter and many cold cuts. One is enough to share.", t: "The queue moves fast. Opening hours differ between sources: some say from early morning, older ones say from about 2:30pm. Check Google Maps first." },
+  "War Remnants Museum": { b: "Postcards and books in the small shop by the exit.", t: "Allow about 2 hours. Some photos are graphic. Go in the morning, when it is cooler and quieter." },
+  "Independence Palace": { t: "Also called Reunification Palace. See the basement war rooms and the rooftop helipad. About 1 hour. Recent guides say open 7:00 to 18:00, but parts can close for official events, so check before you go." },
+  "Cộng Cà Phê (Q1)": { o: "Cà phê cốt dừa (coconut coffee slush) or bạc xỉu (milky coffee).", b: "Cộng-branded tote bags, T-shirts and coffee packs make easy gifts.", t: "Army-green style. Sit down here in the afternoon heat." },
+  "Hoa Túc Saigon": { o: "Vietnamese dishes to share, such as spring rolls and grilled or caramelised pork. Ask the staff which dishes have no beef.", t: "A nicer dinner, only about 500 m from Nguyen Hue. Book a table for New Year's Eve and ask if there is a special menu or a set price that night." },
+  "Nguyen Hue Walking Street": { o: "Take a drink from one of the cafes in the Cafe Apartment (42 Nguyen Hue) and watch the street from above.", t: "Countdown crowd. Get there early and stay with your group. Phones in front pockets. Roads around it close." },
+  "Ho Chi Minh City Book Street": { o: "A coffee at one of the cafes along the street.", b: "Second-hand English books, Vietnam postcards, notebooks and old maps.", t: "Next to the Post Office, so do the two together." },
+  "Saigon Central Post Office": { b: "Postcards and stamps. It is a working post office, so you can send one home from inside.", t: "Look up at the arched ceiling and the old maps on the walls. Free to enter." },
+  "Notre Dame Cathedral of Saigon": { t: "Google shows it as temporarily closed, so enjoy it from outside. The Post Office is right across the square, so you can photograph both from there." },
+  "Bếp Mẹ Ỉn": { o: "Vietnamese home cooking, shared: caramelised pork with egg (thịt kho), sour soup (canh chua), clay-pot fish. Order a few dishes and share rice.", t: "Dishes are for sharing, so four people can order a few and split. Go a little before or after the lunch rush." },
+  "Bitexco Skydeck": { t: "Arrive about 45 minutes before sunset to see the city in daylight, then the lights. Buy the ticket on arrival or online. Clear days give the best view." },
+  "Bò Né Thanh Tuyền": { o: "Bò né: beef, egg and pâté served sizzling on a hot plate, with bread to dip in the juices.", t: "The plate is very hot. Let it cool a bit before you eat." },
+  "Bếp Cuốn Sài Gòn": { o: "Roll-your-own Vietnamese wraps. Pick the pork or seafood options.", t: "Ask the staff if a dish has beef before you order. Dishes are for sharing." },
+  "Bánh Canh Cua 87": { o: "Bánh canh cua: thick, chewy noodles in a crab soup. Add extra crab or egg if you are hungry.", t: "About 1 km from the pink church, so do the two together. Check opening hours on Google Maps." },
+  "Bánh Canh Cua 14": { o: "Bánh canh cua: thick, chewy noodles in a crab soup. Add extra crab or egg if you are hungry.", t: "A filling breakfast before a day of walking." },
+  "Tân Định Parish Church": { t: "Bright pink Catholic church, built in the 1870s and popular for photos. Tan Dinh Market is close by. If a service is on, look from outside." },
+  "The Cafe Apartment (42 Nguyen Hue)": { o: "A drink in any cafe on the upper floors. Pick one with a balcony view of Nguyen Hue.", t: "Old apartment block with a cafe or shop on almost every floor. Walk up the stairs and look around." },
+  "Binh Tay Market (Cho Lon)": { b: "Dried goods, tea, herbs, spices and ceramics. It is a wholesale market, so things are often cheaper than Ben Thanh.", t: "Fewer tourists. Go in the morning. Photo spots: the big courtyard and the clock tower." },
+  "Thien Hau Pagoda (Cho Lon)": { t: "Look up at the huge incense coils hanging from the roof. Free to enter. Dress modestly and be quiet inside. It is a sea goddess temple, so you may see locals making offerings." },
+  "Maison Marou Flagship": { o: "A hot chocolate (thick, not very sweet) and a chocolate dessert.", b: "Marou chocolate bars: Vietnamese single-origin chocolate. The easiest gift to take back.", t: "A place to sit and rest in the afternoon." },
+  "Vinh Khanh Food Street (District 4)": { o: "Ốc (snails and shellfish): garlic butter, salt-and-chilli or grilled. Try scallops and clams.", t: "Check the price per plate or per kg before you order. Sit on a stool and share lots of small plates. Skip if anyone has a shellfish allergy. Take a Grab there and back." },
+  "Delicious Banh Mi Ngon (Charm Bakery)": { o: "A bánh mì with grilled pork or cold cuts. Buy one extra for the road.", t: "Day 5 is your last day, so keep this one easy." },
+  "HCMC Fine Arts Museum": { b: "Lacquer paintings and prints in the gallery shop, if you want something special from Vietnam.", t: "An old colonial house with lacquer and silk art. About 1 hour. Quiet." },
+  "Hoo Gelato Saigon": { o: "Ask for the local flavours such as coconut, pandan or coffee.", t: "A cool last stop before you go." }
+};
+
+// When in the day each place fits best (shown as a small tag on the Days tab).
+const WHEN = {
+  "Bánh Mì Hồng Hoa": "Morning", "Ben Thanh Market": "Morning", "Tonkin Egg Coffee": "Afternoon", "Hủ Tiếu Mực Ông Già Cali": "Evening", "Bui Vien Walking Street": "Night",
+  "War Remnants Museum": "Morning", "Jade Emperor Pagoda": "Morning", "Saigon Opera House": "Morning", "Independence Palace": "Morning", "Bánh Mì Huynh Hoa": "Afternoon", "Cộng Cà Phê (Q1)": "Afternoon", "Hoa Túc Saigon": "Evening", "Nguyen Hue Walking Street": "Night",
+  "Ho Chi Minh City Book Street": "Morning", "Saigon Central Post Office": "Morning", "Notre Dame Cathedral of Saigon": "Morning", "Bếp Mẹ Ỉn": "Lunch", "Bitexco Skydeck": "Evening", "Bếp Cuốn Sài Gòn": "Evening",
+  "Bánh Canh Cua 87": "Morning", "Bánh Canh Cua 14": "Morning", "Tân Định Parish Church": "Morning", "The Cafe Apartment (42 Nguyen Hue)": "Afternoon", "Binh Tay Market (Cho Lon)": "Morning", "Thien Hau Pagoda (Cho Lon)": "Afternoon", "Maison Marou Flagship": "Afternoon", "Vinh Khanh Food Street (District 4)": "Night",
+  "Delicious Banh Mi Ngon (Charm Bakery)": "Morning", "HCMC Fine Arts Museum": "Morning", "Hoo Gelato Saigon": "Afternoon"
+};
+// Extra things to do on each day. General knowledge, not checked online: check hours on Google Maps.
+const IDEAS = {
+  1: [
+    { n: "Dong Khoi street", t: "The old main street, good for browsing shops and cafes. Take a Grab from the hotel." },
+    { n: "Ben Thanh evening stalls", t: "After dark the streets around Ben Thanh Market fill with food and souvenir stalls." },
+    { n: "Keep it light", t: "First day, so leave time to check in and rest before the big New Year's Eve." }
+  ],
+  2: [
+    { n: "People's Committee Building", t: "At the top of Nguyen Hue. It is lit up at night. Take photos early, before the crowd." },
+    { n: "Cafe Apartment (42 Nguyen Hue)", t: "Old building full of small cafes. Have a drink and look down at the street." },
+    { n: "Rest in the afternoon", t: "Go back to the hotel from about 4 to 6pm for a nap. The countdown night is long." }
+  ],
+  3: [
+    { n: "Jade Emperor Pagoda", t: "A dark, smoky Taoist temple with carved wooden figures. About 1 hour. Dress modestly." },
+    { n: "1 January hours", t: "It is a public holiday, so some shops and sights may have different hours. Check before you go." }
+  ],
+  4: [
+    { n: "Tan Dinh Market", t: "Next to the pink church. Fabric stalls and street food." },
+    { n: "Independence Palace or War Remnants Museum", t: "Both are under 1 km from the hotel. If you want one history stop, these are the closest big sights. Check hours first." },
+    { n: "Or a day trip: Cu Chi Tunnels", t: "Half day. About 1.5 to 2 hours each way. It would replace the afternoon of this day." }
+  ],
+  5: [
+    { n: "Last-minute gifts", t: "Ben Thanh Market for dried fruit and coffee, or Maison Marou for chocolate bars." },
+    { n: "Airport timing", t: "Leave at least 3 hours before an international flight. A Grab takes about 30 to 60 minutes depending on traffic." }
+  ]
+};

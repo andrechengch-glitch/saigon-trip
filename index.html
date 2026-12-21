@@ -4,47 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1D9E75">
+<meta name="theme-color" content="#D6182B">
 <title>Saigon trip</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e3e0d8;--acc:#1D9E75;--accbg:#e1f5ee;--warn:#fff3d6;--warnink:#6b4a00;--food:#D85A30;--cafe:#BA7517;--sight:#378ADD;--night:#7F77DD}
+:root{color-scheme:light;--bg:#fff7e6;--card:#fff;--ink:#1a1411;--mute:#6a5d52;--line:#ecdcc0;--acc:#D6182B;--accbg:#ffe1dc;--gold:#FFC629;--warn:#ffefb0;--warnink:#5c4300;--food:#F26A1B;--cafe:#E91E8C;--sight:#1E6FE0;--night:#7C3AED;--hotel:#0E9F6E}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:560px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
-header{padding:calc(12px + env(safe-area-inset-top)) 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:19px;margin:0;font-weight:600}
-.sub{font-size:13px;color:var(--mute)}
-.pill{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--warn);color:var(--warnink);white-space:nowrap}
-nav{position:sticky;top:0;z-index:500;background:var(--bg);display:flex;border-bottom:1px solid var(--line);margin:0 -12px;padding:0 12px}
+header{margin:0 -12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:var(--acc);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:0 0 18px 18px}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px}
+.sub{font-size:13px;color:rgba(255,255,255,.92)}
+.pill{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--gold);color:var(--ink);white-space:nowrap}
+nav{position:sticky;top:0;z-index:500;background:var(--bg);display:flex;border-bottom:2px solid var(--line);margin:0 -12px;padding:0 12px}
 nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:10px 0;border-bottom:3px solid transparent;cursor:pointer}
-nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+nav button[aria-selected=true]{color:var(--acc);font-weight:800;border-bottom-color:var(--acc)}
 section{display:none;padding-top:12px}section.on{display:block}
 button,select,input{font:inherit;color:inherit}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .cx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
-.chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.chip[data-f=food][aria-pressed=true]{background:var(--food);border-color:var(--food);color:var(--ink)}
+.chip[data-f=cafe][aria-pressed=true]{background:var(--cafe);border-color:var(--cafe)}
+.chip[data-f=sight][aria-pressed=true]{background:var(--sight);border-color:var(--sight)}
+.chip[data-f=night][aria-pressed=true]{background:var(--night);border-color:var(--night)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
 a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.on{background:var(--accbg);border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
 #map{height:44vh;min-height:280px;border-radius:12px;border:1px solid var(--line);z-index:0}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .dot.sug{background:#fff!important;border:2px solid}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.card h3{margin:0 0 2px;font-size:16px;font-weight:600}
+.card h3{margin:0 0 2px;font-size:16px;font-weight:800}
 .meta{font-size:13px;color:var(--mute)}
 .note{font-size:13px;background:var(--warn);color:var(--warnink);border-radius:8px;padding:6px 10px;margin:8px 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .list>div{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .list>div:last-child{border-bottom:0}
 .list .nm{flex:1;min-width:0}
+.list>div.dr{align-items:flex-start}
+.dr .dot{margin:7px 0 0}
+.dr .x{padding:4px 3px}
+.dr .nl b{font-size:14.5px}
+.nl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tg{border:0;background:#b9f0c9;color:#0b4a2a;font-weight:700;border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer;min-height:26px}
+.wh{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.wh-Morning{background:#ffe08a;color:#5c4300}.wh-Lunch{background:#ffd0a8;color:#7a3300}.wh-Afternoon{background:#bfe0ff;color:#0b3d7a}.wh-Evening{background:#e1ccff;color:#3d1a7a}.wh-Night{background:#2b2350;color:#fff}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gd{background:var(--gold)!important;color:var(--ink)!important}
+.ib{background:#fffbea;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0 0}
+.ib .tp{margin:6px 0}
+.tp{font-size:13px;margin:3px 0 6px;line-height:1.45}
+.tp i{font-style:normal;font-weight:800;color:var(--acc)}
 .list .nm b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis}
-.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--accbg);margin-left:4px;vertical-align:1px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--gold);color:var(--ink);margin-left:4px;vertical-align:1px}
 .x{border:0;background:none;color:var(--mute);font-size:18px;padding:4px 8px;cursor:pointer}
-h2{font-size:16px;margin:14px 0 6px;font-weight:600}
+h2{font-size:17px;margin:16px 0 6px;font-weight:800;border-left:5px solid var(--gold);padding-left:8px}
 input[type=text],input[type=number],select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:38px;max-width:100%}
 ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;z-index:2000;display:none}
@@ -81,7 +99,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   <div id="map" role="application" aria-label="Map of places in Saigon"></div>
   <div id="card" class="card" style="margin-top:10px"><span class="meta">Tap a pin to see details.</span></div>
   <div class="legend">
-    <span><i class="dot" style="background:#1D9E75"></i>Hotel</span>
+    <span><i class="dot" style="background:var(--hotel)"></i>Hotel</span>
     <span><i class="dot" style="background:var(--food)"></i>Food</span>
     <span><i class="dot" style="background:var(--cafe)"></i>Cafe</span>
     <span><i class="dot" style="background:var(--sight)"></i>Sights</span>
@@ -91,10 +109,10 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
 </section>
 
 <section id="p-days">
-  <div class="note">Draft plan from Claude. Change it however you like. Check your flight times for Day 1 and Day 5.</div>
-  <div id="daylist"></div>
+    <div id="daylist"></div>
+  <div class="meta" style="margin:8px 0">Tap "Tips" under a place for what to order, what to buy and nearby ideas. Check opening hours on Google Maps before you go.</div>
   <div class="row"><button class="btn" id="copyPlan">Copy plan to share</button><button class="btn" id="resetPlan">Reset to draft</button></div>
-  <h2>Day trips (pick one if you have time)</h2>
+  <h2>Shopping (pick one if you have time)</h2>
   <div class="card" id="trips"></div>
 </section>
 
@@ -167,17 +185,17 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
 <script src="data.js"></script>
 <script>
 (function () {
-  var TYPES = { food: { l: 'Food', c: '#D85A30' }, cafe: { l: 'Cafe', c: '#BA7517' }, sight: { l: 'Sights', c: '#378ADD' }, night: { l: 'Night', c: '#7F77DD' } };
+  var TYPES = { food: { l: 'Food', c: '#F26A1B' }, cafe: { l: 'Cafe', c: '#E91E8C' }, sight: { l: 'Sights', c: '#1E6FE0' }, night: { l: 'Night', c: '#7C3AED' } };
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
   var KEY = 'saigon-trip-v1';
   var STARTER = {
-    1: ['Bánh Mì Hồng Hoa', 'Ben Thanh Market', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
-    2: ['Bánh Mì Huynh Hoa', 'War Remnants Museum', 'Independence Palace', 'Cộng Cà Phê (Q1)', "L'Entrecote - Social Meating", 'Nguyen Hue Walking Street'],
-    3: ['Ho Chi Minh City Book Street', 'Saigon Central Post Office', 'Notre Dame Cathedral of Saigon', 'Bếp Mẹ Ỉn', 'Bitexco Skydeck', 'Bò Né Thanh Tuyền'],
-    4: ['Bánh Canh Cua 14', 'Binh Tay Market (Cho Lon)', 'Thien Hau Pagoda (Cho Lon)', 'Maison Marou Flagship', 'Vinh Khanh Food Street (District 4)'],
+    1: ['Bánh Mì Hồng Hoa', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
+    2: ['Ben Thanh Market', 'Saigon Opera House', 'Bánh Mì Huynh Hoa', 'Cộng Cà Phê (Q1)', 'Hoa Túc Saigon', 'Nguyen Hue Walking Street'],
+    3: ['Ho Chi Minh City Book Street', 'Saigon Central Post Office', 'Notre Dame Cathedral of Saigon', 'Bếp Mẹ Ỉn', 'Bitexco Skydeck', 'Bếp Cuốn Sài Gòn'],
+    4: ['Bánh Canh Cua 87', 'Tân Định Parish Church', 'The Cafe Apartment (42 Nguyen Hue)', 'Maison Marou Flagship', 'Vinh Khanh Food Street (District 4)'],
     5: ['Delicious Banh Mi Ngon (Charm Bakery)', 'HCMC Fine Arts Museum', 'Hoo Gelato Saigon']
   };
   var DATES = ['30 Dec', '31 Dec', '1 Jan', '2 Jan', '3 Jan'];
@@ -234,7 +252,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     if (typeof L === 'undefined') { $('#map').innerHTML = '<div class="meta" style="padding:16px">The map could not load. Check your internet. The Eat, Days and Money tabs still work.</div>'; return; }
     map = L.map('map', { zoomControl: true, attributionControl: true }).setView([HOTEL.lat, HOTEL.lng], 15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-    L.marker([HOTEL.lat, HOTEL.lng], { icon: L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:#1D9E75;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000, title: HOTEL.n })
+    L.marker([HOTEL.lat, HOTEL.lng], { icon: L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:#0E9F6E;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000, title: HOTEL.n })
       .addTo(map).on('click', function () { sel = null; $('#card').innerHTML = '<button class="cx" data-a="close" aria-label="Close">✕</button><h3>' + esc(HOTEL.n) + '</h3><div class="meta">Your hotel</div><div class="row"><a class="btn" href="' + gmDir(HOTEL) + '" target="_blank" rel="noopener">Directions</a></div>'; });
     map.on('click', closeCard);
     mapReady = true; drawPins();
@@ -301,16 +319,33 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   };
 
   // days
+  var openTips = {}, openIdeas = {};
+  function tipsHtml(p, dayItems) {
+    var t = TIPS[p.n], h = '';
+    if ((p.t === 'food' || p.t === 'cafe') && p.r) h += '<div class="tp"><i>Rating:</i> ★ ' + p.r.toFixed(1) + '</div>';
+    if (t) {
+      if (t.o) h += '<div class="tp"><i>Order:</i> ' + esc(t.o) + '</div>';
+      if (t.b) h += '<div class="tp"><i>Buy:</i> ' + esc(t.b) + '</div>';
+      if (t.t) h += '<div class="tp"><i>Good to know:</i> ' + esc(t.t) + '</div>';
+    }
+    var near = PLACES.filter(function (q) { return q !== p && dayItems.indexOf(q.n) < 0 && (!q.r || q.r >= 3.5); }).map(function (q) { return { q: q, d: km(p, q) }; })
+      .filter(function (x) { return x.d <= 0.6; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+    if (near.length) h += '<div class="tp"><i>Also close by:</i> ' + near.map(function (x) { return esc(x.q.n) + ' (' + esc(x.q.k) + ', ' + Math.max(50, Math.round(x.d * 1000 / 50) * 50) + ' m)'; }).join('; ') + '</div>';
+    return h;
+  }
   function renderDays() {
     var h = '';
     for (var d = 1; d <= 5; d++) {
       var items = S.days[d] || [];
-      h += '<div class="card"><b>Day ' + d + '</b> <span class="meta">· ' + DATES[d - 1] + (d === 2 ? " · New Year's Eve" : '') + '</span>';
+      var oi = !!openIdeas[d];
+      h += '<div class="card"><div class="dh"><div><b>Day ' + d + '</b> <span class="meta">· ' + DATES[d - 1] + (d === 2 ? " · New Year's Eve" : '') + '</span></div><button class="tg gd ig" data-d="' + d + '" aria-expanded="' + oi + '">Ideas ' + (oi ? '▴' : '▾') + '</button></div>';
+      h += '<div class="ib"' + (oi ? '' : ' hidden') + '>' + (IDEAS[d] || []).map(function (x) { return '<div class="tp"><i>' + esc(x.n) + ':</i> ' + esc(x.t) + '</div>'; }).join('') + '</div>';
       if (!items.length) h += '<div class="meta" style="padding:8px 0">Nothing yet. Add places from the Map tab.</div>';
       h += '<div class="list">';
       items.forEach(function (n, i) {
         var p = byName[n]; if (!p) return;
-        h += '<div><span class="dot" style="background:' + TYPES[p.t].c + '"></span><div class="nm"><b>' + esc(p.n) + '</b><span class="meta">' + esc(p.k) + ' · ' + (km(HOTEL, p) < 1 ? Math.round(km(HOTEL, p) * 1000 / 50) * 50 + ' m' : km(HOTEL, p).toFixed(1) + ' km') + '</span></div>';
+        var tb = tipsHtml(p, items), op = !!openTips[p.n];
+        h += '<div class="dr"><span class="dot" style="background:' + TYPES[p.t].c + '"></span><div class="nm"><div class="nl"><b>' + esc(p.n) + '</b>' + (tb ? '<button class="tg" data-n="' + esc(p.n) + '" aria-expanded="' + op + '">Tips ' + (op ? '▴' : '▾') + '</button>' : '') + '</div><span class="meta">' + (WHEN[p.n] ? '<span class="wh wh-' + WHEN[p.n] + '">' + WHEN[p.n] + '</span>' : '') + esc(p.k) + ' · ' + (km(HOTEL, p) < 1 ? Math.round(km(HOTEL, p) * 1000 / 50) * 50 + ' m' : km(HOTEL, p).toFixed(1) + ' km') + '</span>' + (tb ? '<div class="tb"' + (op ? '' : ' hidden') + '>' + tb + '</div>' : '') + '</div>';
         h += '<button class="x" data-d="' + d + '" data-i="' + i + '" data-a="up" aria-label="Move up">↑</button><button class="x" data-d="' + d + '" data-i="' + i + '" data-a="down" aria-label="Move down">↓</button><button class="x" data-d="' + d + '" data-i="' + i + '" data-a="del" aria-label="Remove">✕</button></div>';
       });
       h += '</div>';
@@ -318,7 +353,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
       h += '</div>';
     }
     $('#daylist').innerHTML = h;
-    $('#trips').innerHTML = DAYTRIPS.map(function (t) { return '<div style="margin:4px 0"><b>' + esc(t.n) + '</b><div class="meta">' + esc(t.note) + '</div></div>'; }).join('');
+    $('#trips').innerHTML = SHOPS.map(function (t) { return '<div style="margin:4px 0"><b>' + esc(t.n) + '</b><div class="meta">' + esc(t.note) + '</div></div>'; }).join('') + '<div class="meta" style="margin-top:6px">Opening hours not checked, and 1 Jan may differ. Check Google Maps.</div>';
   }
   function dayRoute(d) {
     var pts = [HOTEL.lat + ',' + HOTEL.lng];
@@ -326,6 +361,10 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     return 'https://www.google.com/maps/dir/' + pts.join('/');
   }
   $('#daylist').addEventListener('click', function (e) {
+    var ig = e.target.closest('button.ig');
+    if (ig) { var dd = ig.dataset.d, ib = ig.closest('.card').querySelector('.ib'), o = ib.hidden; ib.hidden = !o; openIdeas[dd] = o; ig.setAttribute('aria-expanded', o); ig.textContent = 'Ideas ' + (o ? '▴' : '▾'); return; }
+    var g = e.target.closest('button.tg');
+    if (g) { var n = g.dataset.n, box = g.closest('.nm').querySelector('.tb'), on = box.hidden; box.hidden = !on; openTips[n] = on; g.setAttribute('aria-expanded', on); g.textContent = 'Tips ' + (on ? '▴' : '▾'); return; }
     var b = e.target.closest('button[data-a]'); if (!b) return; var d = b.dataset.d, i = +b.dataset.i, a = S.days[d];
     if (b.dataset.a === 'del') a.splice(i, 1);
     if (b.dataset.a === 'up' && i > 0) { var t = a[i]; a[i] = a[i - 1]; a[i - 1] = t; }
@@ -345,7 +384,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     var arr = PLACES.filter(function (p) { return type === 'all' ? (p.t === 'food' || p.t === 'cafe') : p.t === type; });
     if (sort === 'u' && !userPos) { toast('Tap "Near me" on the Map tab first.'); sort = 'h'; }
     arr = arr.slice().sort(function (a, b) {
-      if (sort === 'r') return (b.r || 0) - (a.r || 0);
+      if (sort === 'r') return (b.s ? 1 : 0) - (a.s ? 1 : 0) || (b.r || 0) - (a.r || 0); // suggestions first, then by rating
       var f = sort === 'u' ? userPos : HOTEL; return km(f, a) - km(f, b);
     });
     var h = '';
