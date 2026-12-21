@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D9E75">
+<title>Saigon trip</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e3e0d8;--acc:#1D9E75;--accbg:#e1f5ee;--warn:#fff3d6;--warnink:#6b4a00;--food:#D85A30;--cafe:#BA7517;--sight:#378ADD;--night:#7F77DD}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--ink:#f1efe8;--mute:#a3a198;--line:#3a3935;--accbg:#12382c;--warn:#3d3012;--warnink:#f0d48a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+header{padding:calc(12px + env(safe-area-inset-top)) 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:19px;margin:0;font-weight:600}
+.sub{font-size:13px;color:var(--mute)}
+.pill{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--warn);color:var(--warnink);white-space:nowrap}
+nav{position:sticky;top:0;z-index:500;background:var(--bg);display:flex;border-bottom:1px solid var(--line);margin:0 -12px;padding:0 12px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:10px 0;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+section{display:none;padding-top:12px}section.on{display:block}
+button,select,input{font:inherit;color:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.on{background:var(--accbg);border-color:var(--acc)}
+#map{height:44vh;min-height:280px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.dot.sug{background:#fff!important;border:2px solid}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 2px;font-size:16px;font-weight:600}
+.meta{font-size:13px;color:var(--mute)}
+.note{font-size:13px;background:var(--warn);color:var(--warnink);border-radius:8px;padding:6px 10px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.list>div{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+.list .nm{flex:1;min-width:0}
+.list .nm b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--accbg);margin-left:4px;vertical-align:1px}
+.x{border:0;background:none;color:var(--mute);font-size:18px;padding:4px 8px;cursor:pointer}
+h2{font-size:16px;margin:14px 0 6px;font-weight:600}
+input[type=text],input[type=number],select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:38px;max-width:100%}
+ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;z-index:2000;display:none}
+.leaflet-container{font:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Saigon trip</h1><div class="sub">30 Dec 2026 to 3 Jan 2027 · 4 friends</div></div>
+  <div class="pill" id="count"></div>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-t="map" aria-selected="true">Map</button>
+  <button role="tab" data-t="days" aria-selected="false">Days</button>
+  <button role="tab" data-t="eat" aria-selected="false">Eat</button>
+  <button role="tab" data-t="money" aria-selected="false">Money</button>
+  <button role="tab" data-t="tips" aria-selected="false">Tips</button>
+</nav>
+
+<section id="p-map" class="on">
+  <div class="chips" id="chips" aria-label="Filter places">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="food" aria-pressed="false">Food</button>
+    <button class="chip" data-f="cafe" aria-pressed="false">Cafe</button>
+    <button class="chip" data-f="sight" aria-pressed="false">Sights</button>
+    <button class="chip" data-f="night" aria-pressed="false">Night</button>
+    <button class="chip" data-f="want" aria-pressed="false">My picks</button>
+  </div>
+  <div class="row" style="margin:0 0 8px">
+    <button class="btn" id="nearMe">Near me</button>
+    <button class="btn" id="toHotel">Back to hotel</button>
+  </div>
+  <div id="map" role="application" aria-label="Map of places in Saigon"></div>
+  <div id="card" class="card" style="margin-top:10px"><span class="meta">Tap a pin to see details.</span></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#1D9E75"></i>Hotel</span>
+    <span><i class="dot" style="background:var(--food)"></i>Food</span>
+    <span><i class="dot" style="background:var(--cafe)"></i>Cafe</span>
+    <span><i class="dot" style="background:var(--sight)"></i>Sights</span>
+    <span><i class="dot" style="background:var(--night)"></i>Night</span>
+    <span><i class="dot sug" style="border-color:var(--mute)"></i>Suggested (white centre)</span>
+  </div>
+</section>
+
+<section id="p-days">
+  <div class="note">Draft plan from Claude. Change it however you like. Check your flight times for Day 1 and Day 5.</div>
+  <div id="daylist"></div>
+  <div class="row"><button class="btn" id="copyPlan">Copy plan to share</button><button class="btn" id="resetPlan">Reset to draft</button></div>
+  <h2>Day trips (pick one if you have time)</h2>
+  <div class="card" id="trips"></div>
+</section>
+
+<section id="p-eat">
+  <div class="row" style="margin-top:0">
+    <select id="eatType" aria-label="Show"><option value="food">Food</option><option value="cafe">Cafe</option><option value="all">Food and cafe</option></select>
+    <select id="eatSort" aria-label="Sort by"><option value="r">Best rating</option><option value="h">Closest to hotel</option><option value="u">Closest to me</option></select>
+  </div>
+  <div class="card list" id="eatlist" style="margin-top:10px"></div>
+  <div class="row"><button class="btn" id="copyPicks">Copy my picks to share</button></div>
+</section>
+
+<section id="p-money">
+  <div class="card">
+    <b>Who's who</b>
+    <div class="row" id="names"></div>
+  </div>
+  <div class="card">
+    <b>Add a payment</b>
+    <div class="row">
+      <input type="text" id="eDesc" placeholder="Dinner, Grab, tickets" aria-label="What was it for" style="flex:1;min-width:120px">
+      <input type="number" id="eAmt" inputmode="numeric" placeholder="Amount (VND)" aria-label="Amount in VND" style="width:140px">
+    </div>
+    <div class="row"><label class="meta" for="eBy">Paid by</label><select id="eBy"></select><button class="btn pri" id="eAdd">Add</button></div>
+    <div class="meta" id="eErr" style="color:#c0392b"></div>
+  </div>
+  <div class="card list" id="elist"></div>
+  <div class="card" id="settle"></div>
+</section>
+
+<section id="p-tips">
+  <div class="card"><b>Before you fly</b>
+    <ul class="tips">
+      <li>Check the entry rules for your passport. Rules can change.</li>
+      <li>Get an eSIM or SIM. Download the Saigon area in offline Google Maps.</li>
+      <li>Tell your bank you are travelling. Bring some small VND notes.</li>
+    </ul></div>
+  <div class="card"><b>Getting around</b>
+    <ul class="tips">
+      <li>Use the Grab app for cars and bikes. Check the price in the app before you go.</li>
+      <li>Crossing the road: walk at a steady pace. Do not run or stop. Bikes go around you.</li>
+      <li>Most of your list is within a short ride of the hotel.</li>
+    </ul></div>
+  <div class="card"><b>New Year's Eve (31 Dec)</b>
+    <ul class="tips">
+      <li>The big crowd is around Nguyen Hue Walking Street. Roads nearby close, so get there early.</li>
+      <li>Pick a meeting point in case phones fail. Grab pickups near the crowd are hard, so walk a few streets out.</li>
+      <li>Book dinner on 31 Dec early. Popular places fill up.</li>
+    </ul></div>
+  <div class="card"><b>Stay safe</b>
+    <ul class="tips">
+      <li>Phone and bag snatching from passing bikes happens. Hold your phone away from the road side.</li>
+      <li>Bui Vien is busy at night. Keep your bag in front and drinks in sight.</li>
+      <li>Agree prices before you ride or buy from street sellers.</li>
+      <li>Emergency numbers in Vietnam: police 113, fire 114, ambulance 115.</li>
+    </ul></div>
+  <div class="card"><b>Good to know</b>
+    <ul class="tips">
+      <li>Weather is usually dry and warm. Bring light clothes, sunscreen and a thin layer. Check the forecast a few days before.</li>
+      <li>Temples: cover shoulders and knees.</li>
+      <li>Notre Dame Cathedral shows as temporarily closed on Google. You can still see it from outside.</li>
+      <li>Opening hours can change around 1 Jan. Check Google Maps before you go.</li>
+    </ul></div>
+  <div class="meta" style="margin-top:12px">Map data from OpenStreetMap contributors. Places and ratings come from Google Maps lists, read on 21 Dec 2026. Distances are straight-line estimates. Use "Directions" for real travel time.</div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  var TYPES = { food: { l: 'Food', c: '#D85A30' }, cafe: { l: 'Cafe', c: '#BA7517' }, sight: { l: 'Sights', c: '#378ADD' }, night: { l: 'Night', c: '#7F77DD' } };
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var KEY = 'saigon-trip-v1';
+  var STARTER = {
+    1: ['Bánh Mì Hồng Hoa', 'Ben Thanh Market', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
+    2: ['Bánh Mì Huynh Hoa', 'War Remnants Museum', 'Independence Palace', 'Cộng Cà Phê (Q1)', "L'Entrecote - Social Meating", 'Nguyen Hue Walking Street'],
+    3: ['Ho Chi Minh City Book Street', 'Saigon Central Post Office', 'Notre Dame Cathedral of Saigon', 'Bếp Mẹ Ỉn', 'Bitexco Skydeck', 'Bò Né Thanh Tuyền'],
+    4: ['Bánh Canh Cua 14', 'Binh Tay Market (Cho Lon)', 'Thien Hau Pagoda (Cho Lon)', 'Maison Marou Flagship', 'Vinh Khanh Food Street (District 4)'],
+    5: ['Delicious Banh Mi Ngon (Charm Bakery)', 'HCMC Fine Arts Museum', 'Hoo Gelato Saigon']
+  };
+  var DATES = ['30 Dec', '31 Dec', '1 Jan', '2 Jan', '3 Jan'];
+  var S = { want: {}, days: null, exp: [], names: ['Me', 'Friend 2', 'Friend 3', 'Friend 4'] };
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in raw) S[k] = raw[k]; } catch (e) {}
+  if (!S.days) S.days = JSON.parse(JSON.stringify(STARTER));
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 1800); }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { toast('Copied'); }, function () { window.prompt('Copy this:', text); }); }
+    else { window.prompt('Copy this:', text); }
+  }
+
+  var byName = {}; PLACES.forEach(function (p) { byName[p.n] = p; });
+  Object.keys(STARTER).forEach(function (d) { STARTER[d].forEach(function (n) { if (!byName[n]) console.warn('Starter plan name not found:', n); }); });
+
+  function km(a, b) {
+    var R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r;
+    var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function five(x) { return Math.max(5, Math.round(x / 5) * 5); }
+  function away(p, from, who) {
+    var d = km(from, p);
+    var s = d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d.toFixed(1) + ' km';
+    var t = d <= 1.8 ? 'about ' + five(d * 1.3 / 4.5 * 60) + ' min walk' : 'about ' + five(d * 1.4 / 18 * 60) + ' min by Grab';
+    return s + ' from ' + who + ', ' + t;
+  }
+  function gmDir(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng; }
+  function gmPlaceSafe(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + '%2C' + p.lng; }
+
+  // tabs
+  var map, mapReady = false;
+  function show(t) {
+    $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); });
+    $$('section').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + t); });
+    if (t === 'map' && map) setTimeout(function () { map.invalidateSize(); }, 50);
+    window.scrollTo(0, 0);
+  }
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.t); });
+
+  // countdown
+  (function () {
+    var now = new Date(), nye = new Date(2026, 11, 31), start = new Date(2026, 11, 30), end = new Date(2027, 0, 3, 23, 59);
+    var el = $('#count'), d = Math.ceil((nye - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    if (now > end) el.textContent = 'Trip done';
+    else if (now >= start) el.textContent = d === 0 ? "It's New Year's Eve" : 'Trip is on';
+    else el.textContent = 'NYE in ' + d + ' days';
+  })();
+
+  // map
+  var filter = 'all', sel = null, markers = [], userPos = null, userMark = null;
+  function initMap() {
+    if (typeof L === 'undefined') { $('#map').innerHTML = '<div class="meta" style="padding:16px">The map could not load. Check your internet. The Eat, Days and Money tabs still work.</div>'; return; }
+    map = L.map('map', { zoomControl: true, attributionControl: true }).setView([HOTEL.lat, HOTEL.lng], 15);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    L.marker([HOTEL.lat, HOTEL.lng], { icon: L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:#1D9E75;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000, title: HOTEL.n })
+      .addTo(map).on('click', function () { sel = null; $('#card').innerHTML = '<h3>' + esc(HOTEL.n) + '</h3><div class="meta">Your hotel</div><div class="row"><a class="btn" href="' + gmDir(HOTEL) + '" target="_blank" rel="noopener">Directions</a></div>'; });
+    mapReady = true; drawPins();
+  }
+  function visible(p) {
+    if (filter === 'all') return true;
+    if (filter === 'want') return !!S.want[p.n];
+    return p.t === filter;
+  }
+  function drawPins() {
+    if (!mapReady) return;
+    markers.forEach(function (m) { map.removeLayer(m); }); markers = [];
+    PLACES.forEach(function (p) {
+      if (!visible(p)) return;
+      var c = TYPES[p.t].c, on = sel === p.n;
+      var m = L.circleMarker([p.lat, p.lng], { radius: on ? 11 : 7, color: p.s ? c : '#fff', weight: p.s ? 3 : 2, fillColor: p.s ? '#fff' : c, fillOpacity: 1 });
+      m.on('click', function () { select(p.n, true); }); m.addTo(map); markers.push(m);
+    });
+  }
+  function select(n, pan) {
+    sel = n; var p = byName[n]; if (!p) return;
+    drawPins();
+    if (pan && map) map.panTo([p.lat, p.lng]);
+    var h = '<h3>' + esc(p.n) + (p.s ? '<span class="tag">Suggested</span>' : '') + '</h3>';
+    h += '<div class="meta">' + TYPES[p.t].l + ' · ' + esc(p.k) + (p.r ? ' · ★ ' + p.r.toFixed(1) : '') + '</div>';
+    h += '<div class="meta">' + away(p, HOTEL, 'hotel') + '</div>';
+    if (userPos) h += '<div class="meta">' + away(p, userPos, 'you') + '</div>';
+    if (p.note) h += '<div class="note">' + esc(p.note) + '</div>';
+    h += '<div class="row"><button class="btn' + (S.want[p.n] ? ' on' : '') + '" data-a="want">' + (S.want[p.n] ? '♥ In my picks' : '♡ Add to my picks') + '</button>';
+    h += '<select id="addDay" aria-label="Day">' + DATES.map(function (d, i) { return '<option value="' + (i + 1) + '">Day ' + (i + 1) + ' (' + d + ')</option>'; }).join('') + '</select><button class="btn" data-a="add">Add to day</button></div>';
+    h += '<div class="row"><a class="btn pri" href="' + gmDir(p) + '" target="_blank" rel="noopener">Directions</a><a class="btn" href="' + gmPlaceSafe(p) + '" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" data-a="near">Close by</button></div>';
+    $('#card').innerHTML = h;
+    $('#card').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  $('#card').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, p = byName[sel];
+    if (a === 'want' && p) { if (S.want[p.n]) delete S.want[p.n]; else S.want[p.n] = 1; save(); select(p.n); drawPins(); renderEat(); }
+    if (a === 'add' && p) { var d = $('#addDay').value; if (S.days[d].indexOf(p.n) < 0) S.days[d].push(p.n); save(); renderDays(); toast('Added to Day ' + d); }
+    if (a === 'near' && p) listNear(p, 'this place');
+    if (a === 'pick') select(b.dataset.n, true);
+  });
+  function listNear(from, label) {
+    var arr = PLACES.filter(function (p) { return p !== from && visible(p); }).map(function (p) { return { p: p, d: km(from, p) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 6);
+    var h = '<h3>Closest to ' + esc(label) + '</h3><div class="list">';
+    arr.forEach(function (x) { h += '<div><span class="dot" style="background:' + TYPES[x.p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-a="pick" data-n="' + esc(x.p.n) + '"><b>' + esc(x.p.n) + '</b><span class="meta">' + esc(x.p.k) + '</span></button><span class="meta">' + (x.d < 1 ? Math.round(x.d * 1000 / 10) * 10 + ' m' : x.d.toFixed(1) + ' km') + '</span></div>'; });
+    $('#card').innerHTML = h + '</div>';
+  }
+  $('#chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f;
+    $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); drawPins();
+    if (filter === 'want' && !Object.keys(S.want).length) toast('No picks yet. Tap a pin, then Add to my picks.');
+  });
+  $('#toHotel').onclick = function () { if (map) map.setView([HOTEL.lat, HOTEL.lng], 15); };
+  $('#nearMe').onclick = function () {
+    if (!navigator.geolocation) { toast('Your browser cannot share location.'); return; }
+    toast('Finding you...');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (map) { if (userMark) map.removeLayer(userMark); userMark = L.circleMarker([userPos.lat, userPos.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map); map.setView([userPos.lat, userPos.lng], 16); }
+      listNear(userPos, 'you'); renderEat();
+    }, function () { toast('Location is off. Allow it in your browser settings.'); }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  // days
+  function renderDays() {
+    var h = '';
+    for (var d = 1; d <= 5; d++) {
+      var items = S.days[d] || [];
+      h += '<div class="card"><b>Day ' + d + '</b> <span class="meta">· ' + DATES[d - 1] + (d === 2 ? " · New Year's Eve" : '') + '</span>';
+      if (!items.length) h += '<div class="meta" style="padding:8px 0">Nothing yet. Add places from the Map tab.</div>';
+      h += '<div class="list">';
+      items.forEach(function (n, i) {
+        var p = byName[n]; if (!p) return;
+        h += '<div><span class="dot" style="background:' + TYPES[p.t].c + '"></span><div class="nm"><b>' + esc(p.n) + '</b><span class="meta">' + esc(p.k) + ' · ' + (km(HOTEL, p) < 1 ? Math.round(km(HOTEL, p) * 1000 / 50) * 50 + ' m' : km(HOTEL, p).toFixed(1) + ' km') + '</span></div>';
+        h += '<button class="x" data-d="' + d + '" data-i="' + i + '" data-a="up" aria-label="Move up">↑</button><button class="x" data-d="' + d + '" data-i="' + i + '" data-a="down" aria-label="Move down">↓</button><button class="x" data-d="' + d + '" data-i="' + i + '" data-a="del" aria-label="Remove">✕</button></div>';
+      });
+      h += '</div>';
+      if (items.length) h += '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + dayRoute(d) + '">Open day route in Google Maps</a></div>';
+      h += '</div>';
+    }
+    $('#daylist').innerHTML = h;
+    $('#trips').innerHTML = DAYTRIPS.map(function (t) { return '<div style="margin:4px 0"><b>' + esc(t.n) + '</b><div class="meta">' + esc(t.note) + '</div></div>'; }).join('');
+  }
+  function dayRoute(d) {
+    var pts = [HOTEL.lat + ',' + HOTEL.lng];
+    (S.days[d] || []).forEach(function (n) { var p = byName[n]; if (p) pts.push(p.lat + ',' + p.lng); });
+    return 'https://www.google.com/maps/dir/' + pts.join('/');
+  }
+  $('#daylist').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return; var d = b.dataset.d, i = +b.dataset.i, a = S.days[d];
+    if (b.dataset.a === 'del') a.splice(i, 1);
+    if (b.dataset.a === 'up' && i > 0) { var t = a[i]; a[i] = a[i - 1]; a[i - 1] = t; }
+    if (b.dataset.a === 'down' && i < a.length - 1) { var u = a[i]; a[i] = a[i + 1]; a[i + 1] = u; }
+    save(); renderDays();
+  });
+  $('#resetPlan').onclick = function () { if (confirm('Replace your plan with the draft plan?')) { S.days = JSON.parse(JSON.stringify(STARTER)); save(); renderDays(); } };
+  $('#copyPlan').onclick = function () {
+    var t = 'Saigon plan\n';
+    for (var d = 1; d <= 5; d++) t += '\nDay ' + d + ' (' + DATES[d - 1] + ')\n' + (S.days[d] || []).map(function (n) { return '- ' + n; }).join('\n') + '\n';
+    copy(t);
+  };
+
+  // eat
+  function renderEat() {
+    var type = $('#eatType').value, sort = $('#eatSort').value;
+    var arr = PLACES.filter(function (p) { return type === 'all' ? (p.t === 'food' || p.t === 'cafe') : p.t === type; });
+    if (sort === 'u' && !userPos) { toast('Tap "Near me" on the Map tab first.'); sort = 'h'; }
+    arr = arr.slice().sort(function (a, b) {
+      if (sort === 'r') return (b.r || 0) - (a.r || 0);
+      var f = sort === 'u' ? userPos : HOTEL; return km(f, a) - km(f, b);
+    });
+    var h = '';
+    arr.forEach(function (p) {
+      var d = km(sort === 'u' ? userPos : HOTEL, p);
+      h += '<div><span class="dot" style="background:' + TYPES[p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-n="' + esc(p.n) + '"><b>' + esc(p.n) + (p.s ? '<span class="tag">Suggested</span>' : '') + '</b><span class="meta">' + esc(p.k) + ' · ' + (d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d.toFixed(1) + ' km') + (p.note && /Low rating|about \d km/.test(p.note) ? ' · ' + esc(p.note) : '') + '</span></button><span class="meta">' + (p.r ? '★ ' + p.r.toFixed(1) : '') + '</span><span>' + (S.want[p.n] ? '♥' : '') + '</span></div>';
+    });
+    $('#eatlist').innerHTML = h;
+  }
+  $('#eatType').onchange = renderEat; $('#eatSort').onchange = renderEat;
+  $('#eatlist').addEventListener('click', function (e) { var b = e.target.closest('button[data-n]'); if (!b) return; show('map'); filter = 'all'; $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === 'all'); }); select(b.dataset.n, true); });
+  $('#copyPicks').onclick = function () { var n = Object.keys(S.want); if (!n.length) { toast('No picks yet.'); return; } copy('My Saigon picks\n' + n.map(function (x) { return '- ' + x; }).join('\n')); };
+
+  // money
+  function renderMoney() {
+    $('#names').innerHTML = S.names.map(function (n, i) { return '<input type="text" value="' + esc(n) + '" data-i="' + i + '" aria-label="Friend ' + (i + 1) + ' name" style="width:calc(50% - 4px)">'; }).join('');
+    $('#eBy').innerHTML = S.names.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
+    var h = ''; S.exp.forEach(function (x, i) { h += '<div><div class="nm"><b>' + esc(x.d) + '</b><span class="meta">Paid by ' + esc(S.names[x.by]) + '</span></div><span>' + fmt(x.a) + '</span><button class="x" data-i="' + i + '" aria-label="Delete">✕</button></div>'; });
+    $('#elist').innerHTML = h || '<div class="meta">No payments yet.</div>';
+    var total = 0, paid = [0, 0, 0, 0]; S.exp.forEach(function (x) { total += x.a; paid[x.by] += x.a; });
+    var share = total / 4, net = paid.map(function (p) { return p - share; });
+    var out = '<b>Total: ' + fmt(total) + ' VND</b><div class="meta">Each person\'s share: ' + fmt(share) + ' VND</div>';
+    var cr = [], db = [];
+    net.forEach(function (v, i) { if (v > 0.5) cr.push({ i: i, v: v }); else if (v < -0.5) db.push({ i: i, v: -v }); });
+    var lines = [];
+    while (cr.length && db.length) { var c = cr[0], d = db[0], m = Math.min(c.v, d.v); lines.push(esc(S.names[d.i]) + ' pays ' + esc(S.names[c.i]) + ' ' + fmt(m) + ' VND'); c.v -= m; d.v -= m; if (c.v < 0.5) cr.shift(); if (d.v < 0.5) db.shift(); }
+    out += lines.length ? '<ul class="tips">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>' : '<div class="meta" style="margin-top:6px">' + (total ? 'Everyone is even.' : 'Add a payment to see who owes who.') + '</div>';
+    $('#settle').innerHTML = out;
+  }
+  $('#names').addEventListener('change', function (e) { var i = e.target.dataset.i; if (i === undefined) return; S.names[i] = e.target.value.trim() || 'Friend ' + (+i + 1); save(); renderMoney(); });
+  $('#eAdd').onclick = function () {
+    var d = $('#eDesc').value.trim(), a = Number($('#eAmt').value), err = $('#eErr'); err.textContent = '';
+    if (!d) { err.textContent = 'Say what it was for.'; return; }
+    if (!(a > 0)) { err.textContent = 'Enter an amount above 0.'; return; }
+    S.exp.push({ d: d, a: a, by: +$('#eBy').value }); save(); $('#eDesc').value = ''; $('#eAmt').value = ''; renderMoney();
+  };
+  $('#elist').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (!b) return; S.exp.splice(+b.dataset.i, 1); save(); renderMoney(); });
+
+  renderDays(); renderEat(); renderMoney(); initMap();
+})();
+</script>
+</body>
+</html>
