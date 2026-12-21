@@ -44,9 +44,10 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .list>div{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .list>div:last-child{border-bottom:0}
-#dest .list{max-height:320px;overflow-y:auto}
+#dest .list{max-height:320px;overflow-y:auto;padding-right:6px}
 #map{scroll-margin-top:54px}
 .star{color:#F2A900;text-shadow:0 0 1px rgba(122,78,0,.55)}
+.sr{white-space:nowrap}
 .rt{color:var(--ink);font-weight:700}
 .fx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .fx-rate{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--gold);color:var(--ink);white-space:nowrap}
@@ -217,7 +218,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
-  var star = function (r) { return '<span class="star">★</span> <b class="rt">' + r.toFixed(1) + '</b>'; };
+  var star = function (r) { return '<span class="sr"><span class="star">★</span> <span class="rt">' + r.toFixed(1) + '</span></span>'; };
   var KEY = 'saigon-trip-v1';
   var STARTER = {
     1: ['Bánh Mì Hồng Hoa', 'Bún Thịt Nướng Chị Tuyền', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
