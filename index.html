@@ -44,6 +44,23 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .list>div{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .list>div:last-child{border-bottom:0}
+#dest .list{max-height:320px;overflow-y:auto}
+#map{scroll-margin-top:54px}
+.star{color:#F2A900;text-shadow:0 0 1px rgba(122,78,0,.55)}
+.rt{color:var(--ink);font-weight:700}
+.fx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fx-rate{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--gold);color:var(--ink);white-space:nowrap}
+.fx-row{display:flex;gap:8px;margin-top:10px}
+.fx-row input{flex:1;min-width:0;font-size:18px;font-weight:700}
+.fx-unit{width:116px;flex:none;display:flex;align-items:center;justify-content:center;min-height:38px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;font-size:14px;color:var(--ink)}
+select.fx-unit{padding:8px 10px;justify-content:flex-start}
+.fx-eq{text-align:center;color:var(--mute);font-weight:700;line-height:1;margin-top:6px}
+.fx-note{font-size:12px;color:var(--mute);margin-top:10px}
+.fx-qh{font-size:12px;font-weight:700;color:var(--mute);margin-top:12px;text-transform:uppercase;letter-spacing:.04em}
+.fx-q{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.fx-q div{display:flex;justify-content:space-between;gap:6px;background:var(--bg);border-radius:8px;padding:7px 10px;font-size:13px}
+.fx-q span{color:var(--mute)}
+.list>div.sel{background:var(--accbg)}
 .list .nm{flex:1;min-width:0}
 .list>div.dr{align-items:flex-start}
 .dr .dot{margin:7px 0 0}
@@ -98,6 +115,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   </div>
   <div id="map" role="application" aria-label="Map of places in Saigon"></div>
   <div id="card" class="card" style="margin-top:10px"><span class="meta">Tap a pin to see details.</span></div>
+  <div id="dest" class="card" style="margin-top:10px;display:none"></div>
   <div class="legend">
     <span><i class="dot" style="background:var(--hotel)"></i>Hotel</span>
     <span><i class="dot" style="background:var(--food)"></i>Food</span>
@@ -126,6 +144,15 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
 </section>
 
 <section id="p-money">
+  <div class="card" id="fx">
+    <div class="fx-top"><b>Money converter</b><span class="fx-rate" id="fxRate">Loading...</span></div>
+    <div class="fx-row"><input type="number" id="fxV" inputmode="decimal" placeholder="0" aria-label="Amount in VND"><div class="fx-unit">VND</div></div>
+    <div class="fx-eq" aria-hidden="true">=</div>
+    <div class="fx-row"><input type="number" id="fxO" inputmode="decimal" placeholder="0" aria-label="Amount in your currency"><select id="fxC" class="fx-unit" aria-label="Your currency"><option value="MYR">MYR (RM)</option><option value="SGD">SGD (S$)</option><option value="USD">USD (US$)</option></select></div>
+    <div class="fx-note" id="fxNote"></div>
+    <div class="fx-qh">Quick guide</div>
+    <div class="fx-q" id="fxQ"></div>
+  </div>
   <div class="card">
     <b>Who's who</b>
     <div class="row" id="names"></div>
@@ -190,13 +217,14 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var star = function (r) { return '<span class="star">★</span> <b class="rt">' + r.toFixed(1) + '</b>'; };
   var KEY = 'saigon-trip-v1';
   var STARTER = {
-    1: ['Bánh Mì Hồng Hoa', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
-    2: ['Ben Thanh Market', 'Saigon Opera House', 'Bánh Mì Huynh Hoa', 'Cộng Cà Phê (Q1)', 'Hoa Túc Saigon', 'Nguyen Hue Walking Street'],
-    3: ['Ho Chi Minh City Book Street', 'Saigon Central Post Office', 'Notre Dame Cathedral of Saigon', 'Bếp Mẹ Ỉn', 'Bitexco Skydeck', 'Bếp Cuốn Sài Gòn'],
-    4: ['Bánh Canh Cua 87', 'Tân Định Parish Church', 'The Cafe Apartment (42 Nguyen Hue)', 'Maison Marou Flagship', 'Vinh Khanh Food Street (District 4)'],
-    5: ['Delicious Banh Mi Ngon (Charm Bakery)', 'HCMC Fine Arts Museum', 'Hoo Gelato Saigon']
+    1: ['Bánh Mì Hồng Hoa', 'Bún Thịt Nướng Chị Tuyền', 'Tonkin Egg Coffee', 'Hủ Tiếu Mực Ông Già Cali', 'Bui Vien Walking Street'],
+    2: ['Ben Thanh Market', 'Saigon Opera House', 'Nhà Hàng Ngon', 'Bánh Mì Huynh Hoa', 'Cộng Cà Phê (Q1)', 'Hoa Túc Saigon', 'Nguyen Hue Walking Street'],
+    3: ['Ho Chi Minh City Book Street', 'Saigon Central Post Office', 'Notre Dame Cathedral of Saigon', 'Bếp Mẹ Ỉn', 'The Workshop Coffee', 'Bitexco Skydeck', 'Bếp Cuốn Sài Gòn'],
+    4: ['Bánh Canh Cua 87', 'Tân Định Parish Church', 'Bánh Xèo 46A', 'The Cafe Apartment (42 Nguyen Hue)', 'Maison Marou Flagship', 'Vinh Khanh Food Street (District 4)'],
+    5: ['Delicious Banh Mi Ngon (Charm Bakery)', 'HCMC Fine Arts Museum', 'Cơm Tấm Mộc', 'Hoo Gelato Saigon']
   };
   var DATES = ['30 Dec', '31 Dec', '1 Jan', '2 Jan', '3 Jan'];
   var S = { want: {}, days: null, exp: [], names: ['Me', 'Friend 2', 'Friend 3', 'Friend 4'] };
@@ -271,6 +299,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
       var m = L.circleMarker([p.lat, p.lng], { radius: on ? 11 : 7, color: p.s ? c : '#fff', weight: p.s ? 3 : 2, fillColor: p.s ? '#fff' : c, fillOpacity: 1, bubblingMouseEvents: false });
       m.on('click', function () { if (sel === p.n) closeCard(); else select(p.n, true); }); m.addTo(map); markers.push(m);
     });
+    $$('#dest [data-n]').forEach(function (b) { b.parentNode.classList.toggle('sel', b.dataset.n === sel); });
   }
   function closeCard() { sel = null; $('#card').innerHTML = '<span class="meta">Tap a pin to see details.</span>'; drawPins(); }
   function select(n, pan) {
@@ -278,10 +307,19 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     drawPins();
     if (pan && map) map.panTo([p.lat, p.lng]);
     var h = '<button class="cx" data-a="close" aria-label="Close">✕</button><h3>' + esc(p.n) + (p.s ? '<span class="tag">Suggested</span>' : '') + '</h3>';
-    h += '<div class="meta">' + TYPES[p.t].l + ' · ' + esc(p.k) + (p.r ? ' · ★ ' + p.r.toFixed(1) : '') + '</div>';
+    h += '<div class="meta">' + TYPES[p.t].l + ' · ' + esc(p.k) + (p.r ? ' · ' + star(p.r) : '') + '</div>';
     h += '<div class="meta">' + away(p, HOTEL, 'hotel') + '</div>';
     if (userPos) h += '<div class="meta">' + away(p, userPos, 'you') + '</div>';
+    var inDays = []; for (var d = 1; d <= 5; d++) if ((S.days[d] || []).indexOf(p.n) >= 0) inDays.push('Day ' + d + ' (' + DATES[d - 1] + ')');
+    h += '<div class="meta"><b>' + (inDays.length ? 'In your plan:' : 'Not in your plan yet.') + '</b> ' + inDays.join(', ') + (WHEN[p.n] ? ' · best ' + (WHEN[p.n] === 'Lunch' ? 'around lunch' : WHEN[p.n] === 'Night' ? 'at night' : 'in the ' + WHEN[p.n].toLowerCase()) : '') + '</div>';
     if (p.note) h += '<div class="note">' + esc(p.note) + '</div>';
+    var tp = TIPS[p.n];
+    if (tp) h += '<div style="margin-top:6px">' + (tp.o ? '<div class="tp"><i>Order:</i> ' + esc(tp.o) + '</div>' : '') + (tp.b ? '<div class="tp"><i>Buy:</i> ' + esc(tp.b) + '</div>' : '') + (tp.t ? '<div class="tp"><i>Good to know:</i> ' + esc(tp.t) + '</div>' : '') + '</div>';
+    var ex = '';
+    if (p.r) { var above = PLACES.filter(function (q) { return q.t === p.t && q.r > p.r; }).length + 1, tot = PLACES.filter(function (q) { return q.t === p.t && q.r; }).length; ex += '<div class="tp"><i>Rating rank:</i> #' + above + ' of ' + tot + ' rated ' + TYPES[p.t].l.toLowerCase() + ' places on this page</div>'; }
+    var nb = PLACES.filter(function (q) { return q !== p && (!q.r || q.r >= 3.5); }).map(function (q) { return { q: q, d: km(p, q) }; }).filter(function (x) { return x.d <= 0.6; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+    if (nb.length) ex += '<div class="tp"><i>Also close by:</i> ' + nb.map(function (x) { return esc(x.q.n) + ' (' + esc(x.q.k) + ', ' + Math.max(50, Math.round(x.d * 1000 / 50) * 50) + ' m)'; }).join('; ') + '</div>';
+    if (ex) h += '<div style="margin-top:6px">' + ex + '</div>';
     h += '<div class="row"><button class="btn' + (S.want[p.n] ? ' on' : '') + '" data-a="want">' + (S.want[p.n] ? '♥ In my picks' : '♡ Add to my picks') + '</button>';
     h += '<select id="addDay" aria-label="Day">' + DATES.map(function (d, i) { return '<option value="' + (i + 1) + '">Day ' + (i + 1) + ' (' + d + ')</option>'; }).join('') + '</select><button class="btn" data-a="add">Add to day</button></div>';
     h += '<div class="row"><a class="btn pri" href="' + gmDir(p) + '" target="_blank" rel="noopener">Directions</a><a class="btn" href="' + gmPlaceSafe(p) + '" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" data-a="near">Close by</button></div>';
@@ -291,7 +329,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   $('#card').addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, p = byName[sel];
     if (a === 'close') { closeCard(); return; }
-    if (a === 'want' && p) { if (S.want[p.n]) delete S.want[p.n]; else S.want[p.n] = 1; save(); select(p.n); drawPins(); renderEat(); }
+    if (a === 'want' && p) { if (S.want[p.n]) delete S.want[p.n]; else S.want[p.n] = 1; save(); select(p.n); drawPins(); renderEat(); renderDest(); }
     if (a === 'add' && p) { var d = $('#addDay').value; if (S.days[d].indexOf(p.n) < 0) S.days[d].push(p.n); save(); renderDays(); toast('Added to Day ' + d); }
     if (a === 'near' && p) listNear(p, 'this place');
     if (a === 'pick') select(b.dataset.n, true);
@@ -302,9 +340,23 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     arr.forEach(function (x) { h += '<div><span class="dot" style="background:' + TYPES[x.p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-a="pick" data-n="' + esc(x.p.n) + '"><b>' + esc(x.p.n) + '</b><span class="meta">' + esc(x.p.k) + '</span></button><span class="meta">' + (x.d < 1 ? Math.round(x.d * 1000 / 10) * 10 + ' m' : x.d.toFixed(1) + ' km') + '</span></div>'; });
     $('#card').innerHTML = h + '</div>';
   }
+  // list of places for the chosen filter (not for All): tap one to fly the map to it
+  function renderDest() {
+    var el = $('#dest'); if (filter === 'all') { el.style.display = 'none'; return; }
+    var arr = PLACES.filter(visible).map(function (p) { return { p: p, d: km(p, HOTEL) }; }).sort(function (a, b) { return a.d - b.d; });
+    var name = filter === 'want' ? 'My picks' : TYPES[filter].l;
+    var h = '<h3>' + name + ' · ' + arr.length + ' places</h3><div class="meta">Distances are measured from your <b>hotel (' + esc(HOTEL.n) + ')</b>, in a straight line, so the real route is a bit longer. Closest first. Tap one to see it on the map.</div><div class="list">';
+    arr.forEach(function (x) { h += '<div' + (sel === x.p.n ? ' class="sel"' : '') + '><span class="dot" style="background:' + TYPES[x.p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-n="' + esc(x.p.n) + '"><b>' + esc(x.p.n) + '</b><span class="meta">' + esc(x.p.k) + (x.p.r ? ' · ' + star(x.p.r) : '') + '</span></button><span class="meta">' + (x.d < 1 ? Math.round(x.d * 1000 / 10) * 10 + ' m' : x.d.toFixed(1) + ' km') + '</span></div>'; });
+    el.innerHTML = h + '</div>'; el.style.display = arr.length ? 'block' : 'none';
+  }
+  $('#dest').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]'); if (!b) return; var p = byName[b.dataset.n]; if (!p) return;
+    select(p.n); if (map) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 17), { animate: true });
+    $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('#chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f;
-    $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); drawPins();
+    $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); drawPins(); renderDest();
     if (filter === 'want' && !Object.keys(S.want).length) toast('No picks yet. Tap a pin, then Add to my picks.');
   });
   $('#toHotel').onclick = function () { if (map) map.setView([HOTEL.lat, HOTEL.lng], 15); };
@@ -322,7 +374,7 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
   var openTips = {}, openIdeas = {};
   function tipsHtml(p, dayItems) {
     var t = TIPS[p.n], h = '';
-    if ((p.t === 'food' || p.t === 'cafe') && p.r) h += '<div class="tp"><i>Rating:</i> ★ ' + p.r.toFixed(1) + '</div>';
+    if ((p.t === 'food' || p.t === 'cafe') && p.r) h += '<div class="tp"><i>Rating:</i> ' + star(p.r) + '</div>';
     if (t) {
       if (t.o) h += '<div class="tp"><i>Order:</i> ' + esc(t.o) + '</div>';
       if (t.b) h += '<div class="tp"><i>Buy:</i> ' + esc(t.b) + '</div>';
@@ -390,12 +442,12 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     var h = '';
     arr.forEach(function (p) {
       var d = km(sort === 'u' ? userPos : HOTEL, p);
-      h += '<div><span class="dot" style="background:' + TYPES[p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-n="' + esc(p.n) + '"><b>' + esc(p.n) + (p.s ? '<span class="tag">Suggested</span>' : '') + '</b><span class="meta">' + esc(p.k) + ' · ' + (d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d.toFixed(1) + ' km') + (p.note && /Low rating|about \d km/.test(p.note) ? ' · ' + esc(p.note) : '') + '</span></button><span class="meta">' + (p.r ? '★ ' + p.r.toFixed(1) : '') + '</span><span>' + (S.want[p.n] ? '♥' : '') + '</span></div>';
+      h += '<div><span class="dot" style="background:' + TYPES[p.t].c + '"></span><button class="btn nm" style="text-align:left;border:0;background:none;padding:0" data-n="' + esc(p.n) + '"><b>' + esc(p.n) + (p.s ? '<span class="tag">Suggested</span>' : '') + '</b><span class="meta">' + esc(p.k) + ' · ' + (d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d.toFixed(1) + ' km') + (p.note && /Low rating|about \d km/.test(p.note) ? ' · ' + esc(p.note) : '') + '</span></button><span class="meta">' + (p.r ? star(p.r) : '') + '</span><span>' + (S.want[p.n] ? '♥' : '') + '</span></div>';
     });
     $('#eatlist').innerHTML = h;
   }
   $('#eatType').onchange = renderEat; $('#eatSort').onchange = renderEat;
-  $('#eatlist').addEventListener('click', function (e) { var b = e.target.closest('button[data-n]'); if (!b) return; show('map'); filter = 'all'; $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === 'all'); }); select(b.dataset.n, true); });
+  $('#eatlist').addEventListener('click', function (e) { var b = e.target.closest('button[data-n]'); if (!b) return; show('map'); filter = 'all'; $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === 'all'); }); renderDest(); select(b.dataset.n, true); });
   $('#copyPicks').onclick = function () { var n = Object.keys(S.want); if (!n.length) { toast('No picks yet.'); return; } copy('My Saigon picks\n' + n.map(function (x) { return '- ' + x; }).join('\n')); };
 
   // money
@@ -422,6 +474,34 @@ ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
     S.exp.push({ d: d, a: a, by: +$('#eBy').value }); save(); $('#eDesc').value = ''; $('#eAmt').value = ''; renderMoney();
   };
   $('#elist').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (!b) return; S.exp.splice(+b.dataset.i, 1); save(); renderMoney(); });
+
+  // money converter: free daily rates from open.er-api.com (no key). Last good rate is kept on the phone for offline use.
+  var FX = { r: null, at: '' }, SYM = { MYR: 'RM ', SGD: 'S$', USD: 'US$' };
+  try { var fxs = JSON.parse(localStorage.getItem('saigon-fx') || 'null'); if (fxs && fxs.r) FX = fxs; } catch (e) {}
+  function fxRate() { return FX.r ? FX.r[$('#fxC').value] : null; }
+  function fxQuick() {
+    var r = fxRate(), c = $('#fxC').value; if (!r) { $('#fxQ').innerHTML = ''; return; }
+    $('#fxQ').innerHTML = [20000, 50000, 100000, 200000, 500000, 1000000].map(function (v) { var o = v * r; return '<div><span>' + fmt(v) + '</span><b>' + SYM[c] + (o < 10 ? o.toFixed(2) : o.toFixed(1)) + '</b></div>'; }).join('');
+  }
+  function fxShow() {
+    var r = fxRate(), c = $('#fxC').value;
+    if (!r) { $('#fxRate').textContent = 'Rate not loaded'; $('#fxNote').textContent = 'Check your internet and reopen this tab.'; fxQuick(); return; }
+    $('#fxRate').textContent = '1 ' + c + ' = ' + fmt(1 / r) + ' VND';
+    $('#fxNote').textContent = 'Rate from ' + String(FX.at).replace(/^\w+, /, '') + ', updated once a day. Banks and money changers give a slightly worse rate.';
+    fxFromV(); fxQuick();
+  }
+  function fxFromV() { var r = fxRate(), v = parseFloat($('#fxV').value); if (r && v >= 0) { var o = v * r; $('#fxO').value = o < 10 ? o.toFixed(2) : o.toFixed(1); } else if (!$('#fxV').value) $('#fxO').value = ''; }
+  $('#fxV').addEventListener('input', fxFromV);
+  $('#fxO').addEventListener('input', function () { var r = fxRate(), o = parseFloat(this.value); if (r && o >= 0) $('#fxV').value = Math.round(o / r); else if (!this.value) $('#fxV').value = ''; });
+  $('#fxC').addEventListener('change', fxShow);
+  fxShow();
+  // base MYR keeps full precision: asking for base VND rounds tiny rates like 0.000038 and gives errors of about 1%
+  fetch('https://open.er-api.com/v6/latest/MYR').then(function (res) { return res.json(); }).then(function (d) {
+    if (d && d.result === 'success' && d.rates && d.rates.VND && d.rates.SGD && d.rates.USD) {
+      FX = { r: { MYR: 1 / d.rates.VND, SGD: d.rates.SGD / d.rates.VND, USD: d.rates.USD / d.rates.VND }, at: String(d.time_last_update_utc || '').slice(0, 16) };
+      try { localStorage.setItem('saigon-fx', JSON.stringify(FX)); } catch (e) {} fxShow();
+    }
+  }).catch(function () {});
 
   renderDays(); renderEat(); renderMoney(); initMap();
 })();

@@ -135,32 +135,32 @@ const WHEN = {
   "Bánh Mì Hồng Hoa": "Morning", "Ben Thanh Market": "Morning", "Tonkin Egg Coffee": "Afternoon", "Hủ Tiếu Mực Ông Già Cali": "Evening", "Bui Vien Walking Street": "Night",
   "War Remnants Museum": "Morning", "Jade Emperor Pagoda": "Morning", "Saigon Opera House": "Morning", "Independence Palace": "Morning", "Bánh Mì Huynh Hoa": "Afternoon", "Cộng Cà Phê (Q1)": "Afternoon", "Hoa Túc Saigon": "Evening", "Nguyen Hue Walking Street": "Night",
   "Ho Chi Minh City Book Street": "Morning", "Saigon Central Post Office": "Morning", "Notre Dame Cathedral of Saigon": "Morning", "Bếp Mẹ Ỉn": "Lunch", "Bitexco Skydeck": "Evening", "Bếp Cuốn Sài Gòn": "Evening",
-  "Bánh Canh Cua 87": "Morning", "Bánh Canh Cua 14": "Morning", "Tân Định Parish Church": "Morning", "The Cafe Apartment (42 Nguyen Hue)": "Afternoon", "Binh Tay Market (Cho Lon)": "Morning", "Thien Hau Pagoda (Cho Lon)": "Afternoon", "Maison Marou Flagship": "Afternoon", "Vinh Khanh Food Street (District 4)": "Night",
+  "Bánh Canh Cua 87": "Morning", "Bún Thịt Nướng Chị Tuyền": "Lunch", "Nhà Hàng Ngon": "Lunch", "The Workshop Coffee": "Afternoon", "Bánh Xèo 46A": "Lunch", "Cơm Tấm Mộc": "Lunch", "Bánh Canh Cua 14": "Morning", "Tân Định Parish Church": "Morning", "The Cafe Apartment (42 Nguyen Hue)": "Afternoon", "Binh Tay Market (Cho Lon)": "Morning", "Thien Hau Pagoda (Cho Lon)": "Afternoon", "Maison Marou Flagship": "Afternoon", "Vinh Khanh Food Street (District 4)": "Night",
   "Delicious Banh Mi Ngon (Charm Bakery)": "Morning", "HCMC Fine Arts Museum": "Morning", "Hoo Gelato Saigon": "Afternoon"
 };
-// Extra things to do on each day. General knowledge, not checked online: check hours on Google Maps.
+// Extra things to do on each day. Cross-checked against web sources on 22 Dec (hours still differ between sources): check Google Maps.
 const IDEAS = {
   1: [
-    { n: "Dong Khoi street", t: "The old main street, good for browsing shops and cafes. Take a Grab from the hotel." },
-    { n: "Ben Thanh evening stalls", t: "After dark the streets around Ben Thanh Market fill with food and souvenir stalls." },
+    { n: "Ben Thanh evening stalls", t: "After dark, food and souvenir stalls set up on Phan Boi Chau and Phan Chu Trinh streets beside Ben Thanh Market. Busiest about 7 to 10pm. Ask the price before you order, especially seafood sold by weight." },
     { n: "Keep it light", t: "First day, so leave time to check in and rest before the big New Year's Eve." }
   ],
   2: [
-    { n: "People's Committee Building", t: "At the top of Nguyen Hue. It is lit up at night. Take photos early, before the crowd." },
-    { n: "Cafe Apartment (42 Nguyen Hue)", t: "Old building full of small cafes. Have a drink and look down at the street." },
+    { n: "People's Committee Building", t: "At the top of Nguyen Hue. A reported city plan has light shows on it, the Opera House and the Rex Hotel on 31 Dec and 1 Jan. Take photos early, before the crowd." },
+    { n: "Dong Khoi street", t: "Runs from the river to Notre Dame, with the Opera House on it. Boutiques, galleries and the Hotel Continental (opened 1880), which has a terrace cafe. Most shops have fixed prices. About 2 hours is enough." },
     { n: "Rest in the afternoon", t: "Go back to the hotel from about 4 to 6pm for a nap. The countdown night is long." }
   ],
   3: [
-    { n: "Jade Emperor Pagoda", t: "A dark, smoky Taoist temple with carved wooden figures. About 1 hour. Dress modestly." },
-    { n: "1 January hours", t: "It is a public holiday, so some shops and sights may have different hours. Check before you go." }
+    { n: "Independence Palace", t: "About 600 m from Notre Dame. See the basement war rooms and the rooftop helipad. Recent guides say open 7:00 to 18:00 every day. Allow 1.5 to 2 hours. Day 3 is already full, so swap it for another stop." },
+    { n: "War Remnants Museum", t: "About 1 km from the Post Office. Some photos are graphic. Check hours on Google Maps." },
+    { n: "1 January hours", t: "It is a public holiday. Independence Palace is reported open as usual, but some shops and sights may change hours. Check before you go." }
   ],
   4: [
-    { n: "Tan Dinh Market", t: "Next to the pink church. Fabric stalls and street food." },
-    { n: "Independence Palace or War Remnants Museum", t: "Both are under 1 km from the hotel. If you want one history stop, these are the closest big sights. Check hours first." },
-    { n: "Or a day trip: Cu Chi Tunnels", t: "Half day. About 1.5 to 2 hours each way. It would replace the afternoon of this day." }
+    { n: "Tan Dinh Market", t: "A two-minute walk from the pink church. A fabric hall (silk and cotton by the metre) and a small food area. Most indoor stalls close by about 6pm." },
+    { n: "Jade Emperor Pagoda", t: "73 Mai Thi Luu, about 1 km from the church and Bánh Canh Cua 87. A dark, smoky Taoist temple with carved wooden figures. Free. Open about 7:00 to 17:30, though sources differ. About 1 hour. Cover shoulders and knees." },
+    { n: "Or a day trip: Cu Chi Tunnels", t: "A half-day tour is about 5 to 7 hours door to door: 1.5 to 2 hours each way plus 2 to 3 hours there. Open about 7:00 to 17:00. It would replace the whole morning and lunch of this day. Go early, as tour buses crowd it from about 9:30." }
   ],
   5: [
     { n: "Last-minute gifts", t: "Ben Thanh Market for dried fruit and coffee, or Maison Marou for chocolate bars." },
-    { n: "Airport timing", t: "Leave at least 3 hours before an international flight. A Grab takes about 30 to 60 minutes depending on traffic." }
+    { n: "Airport timing", t: "Be at the airport about 3 hours before an international flight. The Grab ride is 25 to 45 minutes, and an hour or more at rush hour (4:30 to 7pm) or in heavy rain, so leave 3.5 to 4 hours before." }
   ]
 };
